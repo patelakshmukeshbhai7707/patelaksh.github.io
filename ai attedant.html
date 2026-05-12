@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👁️ FaceScan Attendance System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* LOGIN PAGE */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .logo h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .role-selector {
+            display: flex;
+            margin: 30px 0;
+            border-radius: 50px;
+            overflow: hidden;
+            background: #f0f0f0;
+        }
+
+        .role-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .role-btn.active {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .video-container {
+            position: relative;
+            margin: 30px 0;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        #video {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .status {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 500;
+        }
+
+        .employee-name-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            font-size: 16px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .scan-btn, .login-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .scan-btn {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .login-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .login-form {
+            display: none;
+        }
+
+        .login-form.active {
+            display: block;
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* DASHBOARD COMMON */
+        .navbar {
+            background: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .nav-brand {
+            font-size: 1.8em;
+            font-weight: 700;
+        }
+
+        .nav-user {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .logout-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .dashboard-container {
+            padding: 120px 40px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* STATS GRID */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-card.large {
+            grid-column: span 1;
+        }
+
+        .stat-card h3 {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .status-active {
+            font-size: 1.2em;
+            padding: 10px;
+            border-radius: 25px;
+            background: #4CAF50;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .time-display {
+            font-size: 3em;
+            font-weight: 300;
+            color: #667eea;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .primary {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .secondary {
+            background: #ff4757;
+            color: white;
+        }
+
+        .action-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* EMPLOYEE DASHBOARD */
+        .location-tracker, .attendance-history {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .location-list, .log-container {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .location-item, .log-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            background: #f8f9fa;
+            margin-bottom: 10px;
+            border-radius: 10px;
+        }
+
+        /* OWNER DASHBOARD */
+        .employees-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .employees-container, .live-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .employee-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid #667eea;
+        }
+
+        .employee-card.new-employee {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border-left-color: #4CAF50;
+        }
+
+        .employee-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .live-employee {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #e3f2fd;
+            border-radius: 10px;
+            border-left: 4px solid #2196F3;
+        }
+
+        .reports-table {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+
+        .reports-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .reports-table th, .reports-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .reports-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        /* HIDDEN PAGES */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .status.present { color: #4CAF50; }
+        .status.absent { color: #ff4757; }
+
+        @media (max-width: 768px) {
+            .stats-grid, .employees-grid {
+                grid-template-columns: 1fr;
+            }
+            .dashboard-container {
+                padding: 120px 20px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="page active">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="logo">
+                    <h1>👁️ FaceScan</h1>
+                    <p>Smart Attendance System</p>
+                </div>
+                
+                <div class="role-selector">
+                    <button id="employeeBtn" class="role-btn active">👤 Employee</button>
+                    <button id="ownerBtn" class="role-btn">👑 Owner</button>
+                </div>
+
+                <div id="employeeLogin" class="login-form active">
+                    <h3>👤 Employee Login</h3>
+                    <input type="text" id="employeeNameInput" class="employee-name-input" placeholder="Enter your full name" value="">
+                    <div class="video-container">
+                        <video id="video" autoplay muted playsinline></video>
+                        <canvas id="canvas" style="display: none;"></canvas>
+                        <div class="status" id="status">🎥 Position your face in frame</div>
+                    </div>
+                    <button id="scanBtn" class="scan-btn">🔍 Scan Face & Login</button>
+                </div>
+
+                <div id="ownerLogin" class="login-form">
+                    <h3>👑 Owner Login</h3>
+                    <input type="password" id="ownerPin" placeholder="Enter 4-digit PIN" maxlength="4">
+                    <button id="ownerLoginBtn" class="login-btn">🚀 Owner Dashboard</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EMPLOYEE DASHBOARD -->
+    <div id="employeePage" class="page">
+        <nav class="navbar">
+            <div class="nav-brand">👁️ FaceScan Attendance</div>
+            <div class="nav-user">👋 Welcome back, <span id="employeeName">Your Name</span>!</div>
+            <button id="logoutBtn" class="logout-btn">🚪 Logout</button>
+        </nav>
+
+        <div class="dashboard-container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Today's Status</h3>
+                    <div id="todayStatus" class="status-active">Not Clocked In</div>
+                    <div id="currentTime" class="time-display">--:--:--</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Clock In</h3>
+                    <button id="clockInBtn" class="action-btn primary">⏰ Clock In</button>
+                </div>
+                <div class="stat-card">
+                    <h3>Clock Out</h3>
+                    <button id="clockOutBtn" class="action-btn secondary" disabled>🏠 Clock Out</button>
+                </div>
+            </div>
+
+            <div class="location-tracker">
+                <h3>📍 <span id="employeeNameLoc">Your</span> Real-time Location Tracker</h3>
+                <div id="locationHistory" class="location-list">
+                    <div style="text-align:center;color:#999;padding:20px;">Clock In to start tracking</div>
+                </div>
+            </div>
+
+            <div class="attendance-history">
+                <h3>📋 <span id="employeeNameLog">Your</span> Today's Attendance Log</h3>
+                <div id="attendanceLog" class="log-container">
+                    <div style="text-align:center;color:#999;padding:20px;">Activity will appear here</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OWNER DASHBOARD -->
+    <div id="ownerPage" class="page">
+        <nav class="navbar">
+            <div class="nav-brand">👁️ FaceScan Owner Dashboard</div>
+            <button id="logoutOwnerBtn" class="logout-btn">🚪 Logout</button>
+        </nav>
+
+        <div class="dashboard-container">
+            <div class="stats-grid">
+                <div class="stat-card large">
+                    <h3>Total Employees</h3>
+                    <div class="stat-number" id="totalEmployees">12</div>
+                </div>
+                <div class="stat-card large">
+                    <h3>Present Today</h3>
+                    <div class="stat-number" id="presentToday" style="color:#4CAF50">8</div>
+                </div>
+                <div class="stat-card large">
+                    <h3>Average Hours</h3>
+                    <div class="stat-number" id="avgHours">7.2h</div>
+                </div>
+            </div>
+
+            <div class="employees-grid">
+                <div class="employees-list">
+                    <h3>👥 All Employees <span id="liveCount">(Live)</span></h3>
+                    <div id="employeesList" class="employees-container"></div>
+                </div>
+                <div class="live-tracker">
+                    <h3>📡 Live Tracking</h3>
+                    <div id="liveEmployees" class="live-container"></div>
+                </div>
+            </div>
+
+            <div class="reports-section">
+                <h3>📊 Detailed Reports</h3>
+                <div id="reportsTable" class="reports-table"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global State
+        let currentUser = null;
+        let isClockedIn = false;
+        let locationHistory = [];
+        let videoStream = null;
+        let watchId = null;
+        let allEmployees = []; // Dynamic employee list
+
+        const sampleEmployees = [
+            { id: 1, name: 'John Doe', status: 'Present', hours: '8.2h', location: 'Office', clockedIn: true },
+            { id: 2, name: 'Jane Smith', status: 'Present', hours: '7.8h', location: 'Warehouse', clockedIn: true },
+            { id: 3, name: 'Mike Johnson', status: 'Absent', hours: '0h', location: 'N/A', clockedIn: false },
+            { id: 4, name: 'Sarah Wilson', status: 'Present', hours: '6.5h', location: 'Meeting Room', clockedIn: true },
+            { id: 5, name: 'David Brown', status: 'Present', hours: '9.1h', location: 'Office', clockedIn: true },
+        ];
+
+        // Page Management
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // Update Employee Name Everywhere
+        function updateEmployeeName(name) {
+            document.getElementById('employeeName').textContent = name;
+            document.getElementById('employeeNameLoc').textContent = name + '\'s';
+            document.getElementById('employeeNameLog').textContent = name + '\'s';
+        }
+
+        // Add Scanned Employee to Global List
+        function addScannedEmployee(name) {
+            const scannedEmp = {
+                id: Date.now(),
+                name: name,
+                status: 'Just Scanned',
+                hours: '0h',
+                location: 'Logging In',
+                clockedIn: false,
+                scannedTime: new Date().toLocaleTimeString()
+            };
+            
+            // Add to localStorage and global list
+            const allEmps = JSON.parse(localStorage.getItem('allEmployees') || '[]');
+            allEmps.unshift(scannedEmp); // Add to top
+            localStorage.setItem('allEmployees', JSON.stringify(allEmps));
+            allEmployees = allEmps;
+            
+            console.log('✅ NEW EMPLOYEE SCANNED:', scannedEmp);
+        }
+
+        // Load All Employees (Sample + Scanned)
+        function loadAllEmployees() {
+            const saved = JSON.parse(localStorage.getItem('allEmployees') || '[]');
+            allEmployees = [...sampleEmployees, ...saved];
+            updateOwnerStats();
+        }
+
+        // Initialize Video
+        async function initVideo() {
+            try {
+                const video = document.getElementById('video');
+                videoStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { width: 640, height: 480, facingMode: 'user' } 
+                });
+                video.srcObject = videoStream;
+                document.getElementById('status').textContent = '✅ Face ready! Click Scan';
+            } catch(err) {
+                document.getElementById('status').textContent = '❌ Camera access denied';
+                console.error('Camera error:', err);
+            }
+        }
+
+        // Face Scan with Name - NOW UPDATES OWNER DASHBOARD
+        async function scanFace() {
+            const nameInput = document.getElementById('employeeNameInput');
+            const employeeName = nameInput.value.trim();
+            
+            if (!employeeName) {
+                alert('👤 Please enter your full name first!');
+                nameInput.focus();
+                return;
+            }
+
+            const status = document.getElementById('status');
+            status.textContent = `🔍 Scanning ${employeeName}...`;
+            
+            // Simulate face detection
+            setTimeout(() => {
+                status.textContent = `✅ Welcome ${employeeName}!`;
+                
+                // ADD TO GLOBAL EMPLOYEE LIST
+                addScannedEmployee(employeeName);
+                
+                setTimeout(() => {
+                    currentUser = { id: Date.now(), name: employeeName, role: 'employee' };
+                    localStorage.setItem('currentEmployee', JSON.stringify(currentUser));
+                    updateEmployeeName(employeeName);
+                    showPage('employeePage');
+                    checkClockStatus();
+                }, 1000);
+            }, 1500);
+        }
+
+        // Clock Functions
+        function clockIn() {
+            isClockedIn = true;
+            const now = new Date();
+            localStorage.setItem('clockedInToday', 'true');
+            localStorage.setItem('clockInTime', now.toISOString());
+            
+            // Update global employee status
+            updateEmployeeStatus(currentUser.name, 'Present', now.toLocaleTimeString(), true);
+            
+            document.getElementById('todayStatus').innerHTML = `✅ Clocked In<br>${now.toLocaleTimeString()}`;
+            document.getElementById('clockInBtn').disabled = true;
+            document.getElementById('clockOutBtn').disabled = false;
+            
+            addAttendanceLog('⏰ Clock In', now);
+            startLocationTracking();
+        }
+
+        function clockOut() {
+            isClockedIn = false;
+            const now = new Date();
+            const clockInTime = new Date(localStorage.getItem('clockInTime'));
+            const hours = ((now - clockInTime) / (1000 * 60 * 60)).toFixed(1);
+            
+            // Update global employee status
+            updateEmployeeStatus(currentUser.name, 'Clocked Out', hours + 'h', false);
+            
+            localStorage.removeItem('clockedInToday');
+            
+            document.getElementById('todayStatus').innerHTML = `🏠 Clocked Out<br>${hours}h worked`;
+            document.getElementById('clockInBtn').disabled = false;
+            document.getElementById('clockOutBtn').disabled = true;
+            
+            addAttendanceLog('🏠 Clock Out', now, hours);
+            stopLocationTracking();
+        }
+
+        function updateEmployeeStatus(name, status, details, clockedIn) {
+            const allEmps = JSON.parse(localStorage.getItem('allEmployees') || '[]');
+            const empIndex = allEmps.findIndex(emp => emp.name === name);
+            if (empIndex !== -1) {
+                allEmps[empIndex].status = status;
+                allEmps[empIndex].hours = details;
+                allEmps[empIndex].clockedIn = clockedIn;
+                allEmps[empIndex].location = getLocationName(Math.random() * 40, Math.random() * -74);
+                localStorage.setItem('allEmployees', JSON.stringify(allEmps));
+                allEmployees = allEmps;
+            }
+        }
+
+        function checkClockStatus() {
+            const clockedInToday = localStorage.getItem('clockedInToday') === 'true';
+            if (clockedInToday) {
+                const clockInTime = new Date(localStorage.getItem('clockInTime'));
+                document.getElementById('todayStatus').innerHTML = `✅ Clocked In<br>${clockInTime.toLocaleTimeString()}`;
+                document.getElementById('clockInBtn').disabled = true;
+                document.getElementById('clockOutBtn').disabled = false;
+                startLocationTracking();
+            }
+        }
+
+        // Location Tracking
+        function startLocationTracking() {
+            if (navigator.geolocation && !watchId) {
+                watchId = navigator.geolocation.watchPosition(
+                    (position) => {
+                        const location = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude,
+                            timestamp: new Date(),
+                            place: getLocationName(position.coords.latitude, position.coords.longitude)
+                        };
+                        locationHistory.push(location);
+                        updateLocationDisplay();
+                        
+                        // Update owner dashboard location
+                        updateEmployeeStatus(currentUser.name, 'Present', 'Live GPS', true);
+                    },
+                    (err) => console.log('GPS error:', err),
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+                );
+            }
+        }
+
+        function stopLocationTracking() {
+            if (watchId) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+            }
+        }
+
+        function getLocationName(lat, lng) {
+            const locations = ['Office', 'Warehouse', 'Meeting Room', 'Cafeteria', 'Parking'];
+            return locations[Math.floor(Math.random() * locations.length)];
+        }
+
+        function updateLocationDisplay() {
+            const container = document.getElementById('locationHistory');
+            container.innerHTML = locationHistory.slice(-10).map(loc => `
+                <div class="location-item">
+                    <span>📍 ${loc.place}</span>
+                    <span>${loc.timestamp.toLocaleTimeString()}</span>
+                </div>
+            `).join('') || '<div style="text-align:center;color:#999;padding:20px;">No locations yet</div>';
+        }
+
+        function addAttendanceLog(action, time, hours = null) {
+            const container = document.getElementById('attendanceLog');
+            const logItem = document.createElement('div');
+            logItem.className = 'log-item';
+            logItem.innerHTML = `
+                <div>
+                    <strong>${action}</strong><br>
+                    <small>${time.toLocaleString()}</small>
+                    ${hours ? `<br><small>📊 ${hours} hours worked</small>` : ''}
+                </div>
+            `;
+            container.insertBefore(logItem, container.firstChild);
+        }
+
+        // Owner Dashboard Functions - NOW SHOWS SCANNED EMPLOYEES!
+        function loadOwnerDashboard() {
+            loadAllEmployees();
+            renderEmployeesList();
+            updateLiveTracking();
+            loadReports();
+        }
+
+        function renderEmployeesList() {
+            const container = document.getElementById('employeesList');
+            container.innerHTML = allEmployees.slice(0, 10).map(emp => `
+                <div class="employee-card ${emp.status === 'Just Scanned' ? 'new-employee' : ''}">
+                    <h4>${emp.name}</h4>
+                    <div class="status ${emp.clockedIn ? 'present' : 'absent'}">${emp.status}</div>
+                    <div>${emp.hours} | 📍 ${emp.location}</div>
+                    ${emp.scannedTime ? `<small>🕒 ${emp.scannedTime}</small>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function updateLiveTracking() {
+            const container = document.getElementById('liveEmployees');
+            const liveEmployees = allEmployees.filter(emp => emp.clockedIn);
+            container.innerHTML = liveEmployees.map(emp => `
+                <div class="live-employee">
+                    <strong>${emp.name}</strong><br>📍 ${emp.location}
+                </div>
+            `).join('') || '<div style="text-align:center;color:#999;padding:20px;">No one active</div>';
+        }
+
+        function loadReports() {
+            const container = document.getElementById('reportsTable');
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Status</th>
+                            <th>Hours</th>
+                            <th>Location</th>
+                            <th>Last Seen</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${allEmployees.slice(0, 15).map(emp => `
+                            <tr>
+                                <td><strong>${emp.name}</strong></td>
+                                <td><span class="status ${emp.clockedIn ? 'present' : 'absent'}">${emp.status}</span></td>
+                                <td>${emp.hours}</td>
+                                <td>📍 ${emp.location}</td>
+                                <td>${emp.scannedTime || new Date().toLocaleTimeString()}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function updateOwnerStats() {
+            const presentCount = allEmployees.filter(emp => emp.clockedIn).length;
+            document.getElementById('presentToday').textContent = presentCount;
+            document.getElementById('totalEmployees').textContent = allEmployees.length;
+            document.getElementById('liveCount').textContent = `(${allEmployees.length} total, ${presentCount} live)`;
+        }
+
+        // Real-time Clock
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString();
+            requestAnimationFrame(updateTime);
+        }
+
+        // Event Listeners
+        function setupEventListeners() {
+            // Auto-focus name input
+            document.getElementById('employeeNameInput').addEventListener('focus', function() {
+                if (!this.value) this.placeholder = 'Type your name here...';
+            });
+
+            // Enter key for scan
+            document.getElementById('employeeNameInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') scanFace();
+            });
+
+            // Role switching
+            document.getElementById('employeeBtn').addEventListener('click', () => {
+                document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+                document.getElementById('employeeBtn').classList.add('active');
+                document.querySelectorAll('.login-form').forEach(form => form.classList.remove('active'));
+                document.getElementById('employeeLogin').classList.add('active');
+            });
+
+            document.getElementById('ownerBtn').addEventListener('click', () => {
+                document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+                document.getElementById('ownerBtn').classList.add('active');
+                document.querySelectorAll('.login-form').forEach(form => form.classList.remove('active'));
+                document.getElementById('ownerLogin').classList.add('active');
+            });
+
+            // Login buttons
+            document.getElementById('scanBtn').addEventListener('click', scanFace);
+            document.getElementById('ownerLoginBtn').addEventListener('click', () => {
+                const pin = document.getElementById('ownerPin').value;
+                if (pin === '1234') {
+                    loadOwnerDashboard();
+                    showPage('ownerPage');
+                } else {
+                    alert('❌ Wrong PIN! Try: 1234');
+                }
+            });
+
+            // Employee dashboard
+            document.getElementById('clockInBtn').addEventListener('click', clockIn);
+            document.getElementById('clockOutBtn').addEventListener('click', clockOut);
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+
+            // Owner logout
+            document.getElementById('logoutOwnerBtn').addEventListener('click', logout);
+        }
+
+        function logout() {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+            }
+            stopLocationTracking();
+            document.getElementById('employeeNameInput').value = '';
+            showPage('loginPage');
+            initVideo();
+        }
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAllEmployees();
+            // Load previous employee if exists
+            const savedEmployee = localStorage.getItem('currentEmployee');
+            if (savedEmployee) {
+                try {
+                    const emp = JSON.parse(savedEmployee);
+                    document.getElementById('employeeNameInput').value = emp.name;
+                } catch(e) {}
+            }
+            
+            initVideo();
+            setupEventListeners();
+            updateTime();
+        });
+    </script>
+</body>
+</html>
